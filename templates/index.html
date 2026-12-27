@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Titanic — Survival Predictor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <main class="shell">
+    <nav class="topbar">
+      <a class="brand" href="#"><span class="brand-mark">T</span><span>VOYAGE<span class="brand-dot">.</span></span></a>
+      <span class="model-tag"><i></i> LOGISTIC REGRESSION MODEL</span>
+    </nav>
+
+    <section class="hero">
+      <div class="eyebrow"><span></span> HISTORICAL DATA · MACHINE LEARNING</div>
+      <h1>Would you have<br><em>survived?</em></h1>
+      <p class="intro">Step aboard the RMS Titanic. Enter a passenger profile and let the machine learning model estimate the chance of survival.</p>
+    </section>
+
+    <section class="workspace">
+      <form class="form-card" method="POST">
+        <div class="card-heading">
+          <div><span class="section-index">01 / PASSENGER PROFILE</span><h2>Passenger details</h2></div>
+          <span class="required-note">ALL FIELDS REQUIRED</span>
+        </div>
+        <div class="form-grid">
+          <label>Passenger class
+            <select name="pclass" required>
+              <option value="1">1st class</option><option value="2" selected>2nd class</option><option value="3">3rd class</option>
+            </select>
+          </label>
+          <label>Gender
+            <select name="sex" required><option value="female">Female</option><option value="male">Male</option></select>
+          </label>
+          <label>Age <span class="unit">YEARS</span>
+            <input type="number" name="age" min="0" max="100" step="0.1" value="25" required>
+          </label>
+          <label>Ticket fare <span class="unit">GBP</span>
+            <input type="number" name="fare" min="0" step="0.01" value="32" required>
+          </label>
+          <label>Siblings / spouses aboard
+            <input type="number" name="sibsp" min="0" max="10" value="0" required>
+          </label>
+          <label>Parents / children aboard
+            <input type="number" name="parch" min="0" max="10" value="0" required>
+          </label>
+          <label class="full">Port of embarkation
+            <select name="embarked" required>
+              <option value="S">Southampton (S)</option><option value="C">Cherbourg (C)</option><option value="Q">Queenstown (Q)</option>
+            </select>
+          </label>
+        </div>
+        <button class="predict-button" type="submit"><span>Predict survival</span><span class="arrow">↗</span></button>
+        <p class="privacy-note">Predictions are generated locally using your trained model.</p>
+      </form>
+
+      <aside class="result-card">
+        <div class="result-top"><span class="section-index">02 / MODEL OUTPUT</span><span class="pulse"></span></div>
+        {% if prediction is none %}
+          <div class="empty-state">
+            <div class="ship-icon">✳</div>
+            <span class="result-label">AWAITING PASSENGER DATA</span>
+            <h2>Your fate<br>is unwritten.</h2>
+            <p>Complete the passenger profile to see the model's prediction.</p>
+          </div>
+        {% elif prediction == 1 %}
+          <div class="result-state success">
+            <span class="result-label">PREDICTED OUTCOME</span>
+            <div class="outcome-icon">↑</div>
+            <h2>Survived</h2>
+            <p>The model predicts this passenger would have survived.</p>
+            <div class="probability"><div><span>Survival probability</span><strong>{{ "%.1f"|format(probability) }}%</strong></div><div class="meter"><i style="width: {{ probability }}%"></i></div></div>
+          </div>
+        {% else %}
+          <div class="result-state danger">
+            <span class="result-label">PREDICTED OUTCOME</span>
+            <div class="outcome-icon">↓</div>
+            <h2>Did not survive</h2>
+            <p>The model predicts this passenger would not have survived.</p>
+            <div class="probability"><div><span>Survival probability</span><strong>{{ "%.1f"|format(probability) }}%</strong></div><div class="meter"><i style="width: {{ probability }}%"></i></div></div>
+          </div>
+        {% endif %}
+        {% if error %}<p class="error">{{ error }}</p>{% endif %}
+        <div class="result-foot"><span>MODEL</span><strong>LOGISTIC REGRESSION</strong></div>
+      </aside>
+    </section>
+    <footer><span>RMS TITANIC · 1912</span><span>AN EDUCATIONAL ML PROJECT</span></footer>
+  </main>
+</body>
+</html>
